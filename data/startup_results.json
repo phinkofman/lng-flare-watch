@@ -1,0 +1,42 @@
+{
+ "US (used to find the rule)": {
+  "plain": {
+   "plants": 7,
+   "called": 7,
+   "share": 1.0,
+   "false_alarms": 7,
+   "calls_correct": 0.5,
+   "median_days_early": 75.0,
+   "fired_in_quiet_half_year": 0.24
+  },
+  "filtered": {
+   "plants": 7,
+   "called": 6,
+   "share": 0.86,
+   "false_alarms": 6,
+   "calls_correct": 0.5,
+   "median_days_early": 61.0,
+   "fired_in_quiet_half_year": 0.19
+  }
+ },
+ "Outside the US (the test)": {
+  "plain": {
+   "plants": 21,
+   "called": 14,
+   "share": 0.67,
+   "false_alarms": 7,
+   "calls_correct": 0.67,
+   "median_days_early": 87.5,
+   "fired_in_quiet_half_year": 0.11
+  },
+  "filtered": {
+   "plants": 21,
+   "called": 15,
+   "share": 0.71,
+   "false_alarms": 7,
+   "calls_correct": 0.68,
+   "median_days_early": 75.0,
+   "fired_in_quiet_half_year": 0.11
+  }
+ }
+}

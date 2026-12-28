@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LNG Flare Watch</title>
+<style>
+:root{color-scheme:light;--page:#f4f6f7;--card:#fff;--land:#e3e8ea;--edge:#c3cccf;--ink:#16211f;--ink2:#56635f;--line:#dde3e4;
+--r0:#fbe9de;--r1:#f47230;--r2:#7c2a06;--sel:#16211f}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101617;--card:#182022;--land:#273236;--edge:#3d4b50;--ink:#edf2f1;--ink2:#9dadaa;--line:#2b373a;
+--r0:#3a2920;--r1:#e76624;--r2:#ffdcc6;--sel:#edf2f1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:36px 20px 64px}
+h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 4px}
+p{margin:0;max-width:70ch}.sub{color:var(--ink2)}
+.demo{background:#fbb315;color:#201600;padding:10px 20px;text-align:center;font-weight:600}
+section{background:var(--card);border-radius:10px;padding:20px;margin-top:20px}
+.bar{display:flex;gap:14px;align-items:center;margin:14px 0 6px}
+.bar input{flex:1;min-width:60px;width:60px;accent-color:var(--r1)}
+.bar output{font-variant-numeric:tabular-nums;font-weight:600;min-width:8ch;text-align:right;white-space:nowrap}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--edge);border-radius:7px;padding:6px 14px;min-width:78px;cursor:pointer}
+button:hover{background:var(--line)}
+:focus-visible{outline:2px solid var(--r1);outline-offset:2px}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto;font:13px "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+text{fill:var(--ink)}.t2{fill:var(--ink2)}
+.key{display:flex;gap:10px;align-items:center;color:var(--ink2);font-size:14px;margin-top:10px;flex-wrap:wrap}
+.ramp{width:130px;height:10px;border-radius:3px;background:linear-gradient(90deg,var(--r0),var(--r1),var(--r2))}
+.two{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;margin-top:14px}
+@media(max-width:760px){.two{grid-template-columns:1fr}h1{font-size:28px}}
+.note{border-left:3px solid var(--r1);padding-left:12px;margin-top:12px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);padding:6px 10px;border-radius:6px;font-size:14px;line-height:1.35;opacity:0;z-index:5;max-width:240px}
+.hit{cursor:pointer}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:4px 10px;text-align:right;border-bottom:1px solid var(--line)}td{white-space:nowrap}td:first-child,th:first-child{text-align:left}
+summary{cursor:pointer;color:var(--ink2)}details{margin-top:14px}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<main>
+<header>
+<h1>LNG Flare Watch</h1>
+<p class="sub" id="lede"></p>
+</header>
+
+<section id="startups" hidden>
+<h2>Heat shows a new plant starting up, usually before its first cargo</h2>
+<p class="sub" id="sulede"></p>
+<div class="key"><svg viewBox="0 0 16 16" style="width:16px"><circle cx="8" cy="8" r="6" fill="var(--r1)"/></svg><span>Correct call</span><svg viewBox="0 0 16 16" style="width:16px"><circle cx="8" cy="8" r="5" fill="none" stroke="var(--ink2)" stroke-width="2"/></svg><span>False alarm, too early</span></div>
+<div class="scroll" style="margin-top:8px"><svg id="su" role="img" aria-label="Days between each satellite call and the first cargo, for 21 plants"></svg></div>
+<p class="note" id="sucheck"></p>
+<details><summary>Show the numbers by plant</summary><div class="scroll" id="sutable"></div></details>
+</section>
+
+<section>
+<h2>Where terminals were burning gas</h2>
+<p class="sub">Bigger circles mean a flare was seen on more nights that month. Click one for detail.</p>
+<div class="bar"><button id="play">Play</button><input id="time" type="range" min="0" aria-label="Month"><output id="when"></output></div>
+<div class="scroll"><svg id="map" viewBox="0 0 1000 440" style="min-width:660px" role="img" aria-label="Map of US LNG terminals sized by flaring nights"></svg></div>
+<div class="key"><span>0 nights</span><span class="ramp"></span><span id="maxn"></span></div>
+</section>
+
+<section>
+<h2>Every month at a glance</h2>
+<p class="sub">Each square is one month. The line marks the first export cargo. Clouds can hide a flare, so a gray square means none was seen, not that none happened. Outlined squares have no data yet.</p>
+<div class="scroll" style="margin-top:12px"><svg id="strip" style="min-width:760px"></svg></div>
+<details><summary>Show the numbers by year</summary><div class="scroll" id="table"></div></details>
+</section>
+
+<section>
+<h2 id="dname"></h2>
+<p class="sub" id="dsub"></p>
+<div id="dnote"></div>
+<div class="two">
+<div><svg id="near" viewBox="0 0 340 340" role="img" aria-label="Heat detections around the terminal"></svg>
+<p class="sub" style="font-size:14px;margin-top:8px">All heat detections nearby, day and night. Only night detections inside the circle count as this terminal's flares. An X marks another site, and heat nearer to it is left out.</p></div>
+<div><svg id="line" viewBox="0 0 660 300" role="img" aria-label="Strongest flare heat each month"></svg>
+<p class="sub" style="font-size:14px">Strongest single-night heat in each month, in megawatts.</p></div>
+</div>
+</section>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg";
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e};
+const T=D.terminals,M=D.months,MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const nice=m=>MN[+m.slice(5,7)-1]+" "+m.slice(0,4);
+const top_=Math.max(1,...T.flatMap(t=>t.nights));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let ramp;function setRamp(){const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const a=["--r0","--r1","--r2"].map(v=>h(css(v)));
+ ramp=f=>{f=Math.max(0,Math.min(1,f))*2;const i=Math.min(1,Math.floor(f)),k=f-i;return"rgb("+a[i].map((c,j)=>Math.round(c+(a[i+1][j]-c)*k))+")"}}
+let now=M.length-1,sel=T[0].id,timer=null;
+const tip=(e,t)=>{const b=$("tip");b.textContent=t;b.style.opacity=1;const w=b.offsetWidth;b.style.left=Math.min(e.clientX+14,innerWidth-w-8)+"px";b.style.top=(e.clientY+16)+"px"};
+const hide=()=>$("tip").style.opacity=0;
+const plural=n=>n+(n===1?" night":" nights");
+
+if(D.demo)$("banner").innerHTML='<div class="demo">SAMPLE DATA. Every number on this page is made up to test the layout.</div>';
+$("lede").textContent=`When a gas export plant starts up or breaks down, it often burns off gas, and satellites can see the fire. ${D.demo?"Made-up":"NASA"} detections, ${nice(D.first)} to ${nice(D.last)}.`;
+$("maxn").textContent=plural(top_)+" (the most in any month)";
+$("time").max=now;$("time").value=now;
+
+/* overview map */
+const W=9.4,X0=-98.1,Y0=30.95,kx=1000/W,ky=kx/Math.cos(29*Math.PI/180),px=l=>(l-X0)*kx,py=l=>(Y0-l)*ky;
+/* where each circle sits relative to its true spot, and where its label goes */
+const L={sabine_pass:[0,0,0,34,"middle"],golden_pass:[-46,-4,-20,5,"end"],calcasieu_pass:[14,8,22,5,"start"],cameron:[6,-16,22,0,"start"],freeport:[0,0,20,5,"start"],corpus_christi:[0,0,20,5,"start"],plaquemines:[0,0,0,-22,"middle"]};
+const R=n=>n?5+12*Math.sqrt(n/top_):4;
+function drawMap(){const s=$("map");s.replaceChildren();
+ for(const g of D.states){for(const r of g.rings)el(s,"path",{d:"M"+r.map(p=>px(p[0]).toFixed(1)+","+py(p[1]).toFixed(1)).join("L")+"Z",fill:"var(--land)",stroke:"var(--edge)","stroke-width":.8})}
+ el(s,"text",{x:235,y:60,class:"t2"},"Texas");el(s,"text",{x:590,y:40,class:"t2"},"Louisiana");el(s,"text",{x:560,y:330,class:"t2"},"Gulf");
+ el(s,"rect",{x:760,y:330,width:225,height:96,rx:8,fill:"none",stroke:"var(--edge)"});el(s,"text",{x:772,y:350,class:"t2"},"East Coast (not to scale)");
+ let k=0;for(const t of T){const n=t.nights[now];let x,y,l;
+  if(t.region==="gulf"){l=L[t.id]||[0,0,20,5,"start"];const tx=px(t.lon),ty=py(t.lat);x=tx+l[0];y=ty+l[1];if(l[0]||l[1]){el(s,"line",{x1:tx,y1:ty,x2:x,y2:y,stroke:"var(--ink2)"})}}
+  else{x=790;y=374+34*k++;l=[0,0,24,5,"start"]}
+  const g=el(s,"g",{class:"hit",tabindex:0,role:"button","aria-label":`${t.name}, ${plural(n)} in ${nice(M[now])}`});
+  el(g,"circle",{cx:x,cy:y,r:22,fill:"transparent"});
+  el(g,"circle",{cx:x,cy:y,r:R(n),fill:n?ramp(n/top_):"var(--card)",stroke:t.id===sel?"var(--sel)":n?"var(--card)":"var(--ink2)","stroke-width":t.id===sel?2.5:1.5});
+  el(g,"text",{x:x+l[2],y:y+l[3],"text-anchor":l[4],"font-weight":t.id===sel?700:400},t.name);
+  g.onclick=()=>pick(t.id);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(t.id)}};
+  g.onmousemove=e=>tip(e,`${t.name}: ${plural(n)} in ${nice(M[now])}`);g.onmouseleave=hide}
+ $("when").textContent=nice(M[now])}
+
+/* month grid */
+function drawStrip(){const s=$("strip"),x0=118,cw=(1076-x0)/M.length,rh=24,y0=26;s.replaceChildren();s.setAttribute("viewBox",`0 0 1080 ${y0+rh*T.length+8}`);
+ M.forEach((m,i)=>{if(m.endsWith("-01"))el(s,"text",{x:x0+i*cw,y:14,class:"t2"},m.slice(0,4))});
+ T.forEach((t,r)=>{const y=y0+r*rh;const lab=el(s,"text",{x:x0-10,y:y+15,"text-anchor":"end","font-weight":t.id===sel?700:400,class:"hit"},t.name);lab.onclick=()=>pick(t.id);
+  t.nights.forEach((n,i)=>{const c=el(s,"rect",{x:x0+i*cw+.6,y:y+1,width:Math.max(1,cw-1.2),height:rh-4,rx:1.5,fill:t.gap[i]?"none":n?ramp(n/top_):"var(--line)",stroke:t.gap[i]?"var(--line)":"none",class:"hit","pointer-events":"all"});
+   c.onmousemove=e=>tip(e,`${t.name}, ${nice(M[i])}: ${t.gap[i]?"data not downloaded":plural(n)}`);c.onmouseleave=hide;c.onclick=()=>{now=i;$("time").value=i;pick(t.id)}});
+  const o=M.indexOf(t.opened);if(o>=0)el(s,"line",{x1:x0+o*cw,x2:x0+o*cw,y1:y-1,y2:y+rh-2,stroke:"var(--ink)","stroke-width":2})});
+ el(s,"rect",{id:"cursor",y:y0-2,width:cw+1,height:rh*T.length,fill:"none",stroke:"var(--sel)","stroke-width":1.5,"pointer-events":"none",x:x0+now*cw-.5});
+ s._x=i=>x0+i*cw-.5}
+function drawTable(){const ys=[...new Set(M.map(m=>m.slice(0,4)))];$("table").innerHTML="<table><thead><tr><th>Nights with a flare seen</th>"+ys.map(y=>`<th>${y}</th>`).join("")+"</tr></thead><tbody>"+
+ T.map(t=>`<tr><td>${t.name}</td>`+ys.map(y=>`<td>${M.reduce((a,m,i)=>a+(m.startsWith(y)?t.nights[i]:0),0)}</td>`).join("")+"</tr>").join("")+"</tbody></table>"}
+
+/* one terminal */
+function drawDetail(){const t=T.find(t=>t.id===sel);$("dname").textContent=`${t.name}, ${t.state}`;
+ const total=t.nights.reduce((a,b)=>a+b,0);
+ $("dsub").textContent=`${t.owner}. ${t.capacity} billion cubic feet a day. First cargo ${nice(t.opened)}. A flare was seen on ${total.toLocaleString("en-US")} nights.`;
+ $("dnote").innerHTML=t.note?'<p class="note"></p>':"";if(t.note)$("dnote").firstChild.textContent=t.note;
+ const s=$("near"),k=170/D.nearby;s.replaceChildren();el(s,"rect",{width:340,height:340,rx:8,fill:"var(--page)"});
+ const mx=Math.max(1,...t.cells.map(c=>c[2]));
+ for(const[x,y,n]of t.cells.slice().sort((a,b)=>a[2]-b[2])){const c=el(s,"rect",{x:170+x*k-.1*k-.6,y:170-y*k-.1*k-.6,width:.2*k+1.2,height:.2*k+1.2,fill:ramp(.25+.75*Math.log(n+1)/Math.log(mx+1))});
+  c.onmousemove=e=>tip(e,`${n} detection${n===1?"":"s"}, ${Math.hypot(x,y).toFixed(1)} km away`);c.onmouseleave=hide}
+ el(s,"circle",{cx:170,cy:170,r:t.radius*k,fill:"none",stroke:"var(--ink)","stroke-width":1.5,"pointer-events":"none"});
+ for(const[x,y]of t.others){el(s,"path",{d:`M${170+x*k-5},${170-y*k-5}l10,10m0,-10l-10,10`,stroke:"var(--ink)","stroke-width":2,"pointer-events":"none"})}
+ el(s,"line",{x1:20,x2:20+2*k,y1:322,y2:322,stroke:"var(--ink)","stroke-width":2});el(s,"text",{x:20,y:314},"2 km");
+ const h=$("line");h.replaceChildren();const by={};for(const[d,v]of t.heat){const m=d.slice(0,7);if(!by[m]||v>by[m][1])by[m]=[d,v]}
+ const vals=M.map(m=>by[m]?by[m][1]:0),hi=Math.max(1,...vals),step=[1,2,5,10,20,50,100,200,500,1000,2000].find(q=>hi/q<=5)||5000,ymax=Math.ceil(hi/step)*step;
+ const lx=44,bw=(650-lx)/M.length,yy=v=>260-v/ymax*236;
+ for(let v=0;v<=ymax;v+=step){el(h,"line",{x1:lx,x2:650,y1:yy(v),y2:yy(v),stroke:"var(--line)"});el(h,"text",{x:lx-8,y:yy(v)+4,"text-anchor":"end",class:"t2"},v)}
+ M.forEach((m,i)=>{if(m.endsWith("-01")&&+m.slice(0,4)%2===0)el(h,"text",{x:lx+i*bw,y:280,class:"t2"},m.slice(0,4));
+  if(vals[i])el(h,"rect",{x:lx+i*bw+.5,y:yy(vals[i]),width:Math.max(1.5,bw-1),height:260-yy(vals[i]),rx:1,fill:"var(--r1)"});
+  const c=el(h,"rect",{x:lx+i*bw,y:20,width:bw,height:240,fill:"transparent"});c.onmousemove=e=>tip(e,by[m]?`${by[m][0]}: ${by[m][1]} MW`:`${nice(m)}: ${t.gap[i]?"data not downloaded":"none seen"}`);c.onmouseleave=hide})}
+
+/* startup test */
+function drawStartups(){const S=D.startups;if(!S)return;$("startups").hidden=false;const P=S.plants,a=S.test,c=S.check;
+ $("sulede").textContent=`The rule: heat on 3 nights within 14 means the first cargo ships within 180 days. It was fixed before any of these ${a.plants} plants outside the US were checked. It called ${a.called}, with ${a.false_alarms} false alarms. Luck alone would call about ${Math.round(a.plants*a.fired_in_quiet_half_year)}.`;
+ $("sucheck").textContent=`It did not beat public information. At ${c.plants} plants with a published start date, that date was closer to the real first cargo ${c.public} times, the satellite ${c.satellite} times, and ${c.tie} were within two weeks of each other. At ${c.startup_already_public} of the ${c.plants}, startup work had already been reported when the call came.`;
+ const s=$("su"),nar=innerWidth<760,x0=nar?136:196,x1=nar?318:880,rh=24,y0=44,X=d=>x1-d/730*(x1-x0),bot=y0+rh*P.length;s.replaceChildren();s.setAttribute("viewBox",`0 0 ${nar?330:900} ${bot+8}`);
+ el(s,"rect",{x:X(180),y:y0-6,width:X(0)-X(180),height:bot-y0+6,fill:"var(--page)"});
+ el(s,"text",{x:x0,y:14,class:"t2"},"Days before first cargo");
+ for(const d of nar?[720,360,180,0]:[720,540,360,180,0]){el(s,"line",{x1:X(d),x2:X(d),y1:y0-6,y2:bot,stroke:"var(--line)"});el(s,"text",{x:X(d),y:32,"text-anchor":d?"middle":"end",class:"t2"},d||(nar?"0":"cargo"))}
+ P.forEach((p,i)=>{const y=y0+i*rh+rh/2;el(s,"text",{x:x0-14,y:y+4,"text-anchor":"end"},p.name.replace(" FLNG Argentina",", Argentina").replace(" FLNG Congo",", Congo"));
+  if(!p.calls.length)el(s,"text",{x:nar?X(200):X(174),y:y+4,"text-anchor":nar?"end":"start",class:"t2"},"never fired");
+  for(const d of p.calls){const ok=d<=180;const m=el(s,"circle",{cx:X(d),cy:y,r:ok?6:5,fill:ok?"var(--r1)":"var(--card)",stroke:ok?"var(--page)":"var(--ink2)","stroke-width":2});
+   m.onmousemove=e=>tip(e,`${p.name}: ${d} days before first cargo on ${p.cargo}`);m.onmouseleave=hide}});
+ const v=n=>n==null?"":n;
+ $("sutable").innerHTML="<table><thead><tr><th>Plant</th><th>Country</th><th>First cargo</th><th>Calls, days before</th><th>Satellite forecast off by (days)</th><th>Public date off by (days)</th><th>Closer</th></tr></thead><tbody>"+
+  P.map(p=>`<tr><td>${p.name}</td><td>${p.country}</td><td>${p.cargo}</td><td>${p.calls.join(", ")||"none"}</td><td>${v(p.sat)}</td><td>${v(p.pub)}</td><td>${p.closer==="not found"?"no public date found":p.closer}</td></tr>`).join("")+"</tbody></table>"}
+
+function go(i){now=i;$("time").value=i;drawMap();$("cursor").setAttribute("x",$("strip")._x(i))}
+function pick(id){sel=id;hide();all()}
+function all(){setRamp();drawMap();drawStrip();drawDetail()}
+$("time").oninput=e=>go(+e.target.value);
+function stop(){clearInterval(timer);timer=null;$("play").textContent="Play"}
+$("play").onclick=()=>{if(timer)return stop();if(now>=M.length-1)go(0);$("play").textContent="Pause";timer=setInterval(()=>now>=M.length-1?stop():go(now+1),180)};
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",all);matchMedia("(max-width:759px)").addEventListener("change",drawStartups);
+drawStartups();all();drawTable();
+</script>
+</body>
+</html>

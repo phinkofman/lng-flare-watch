@@ -1,0 +1,22 @@
+id,name,first_cargo,plain_days_early,plain_false,plain_calls,plain_quiet_periods,filtered_days_early,filtered_false,filtered_calls,filtered_quiet_periods,nights_with_heat
+png,PNG LNG,2014-05-25,67.0,0,67,0,67.0,0,67,0,82
+qclng,Queensland Curtis,2015-01-01,147.0,0,147,0,147.0,0,147,0,143
+donggi,Donggi-Senoro,2015-08-01,66.0,0,66,0,66.0,0,66,0,32
+glng,Gladstone,2015-10-01,,1,420,1,,1,420,1,339
+aplng,Australia Pacific,2016-01-01,,1,512,1,40.0,1,512 40,1,397
+gorgon,Gorgon,2016-03-21,113.0,0,113,0,113.0,0,113,0,125
+wheatstone,Wheatstone,2017-10-31,174.0,0,174,0,174.0,0,174,0,157
+yamal,Yamal,2017-12-08,111.0,0,111,0,111.0,0,111,0,117
+cameroon,Cameroon FLNG,2018-05-01,,0,,0,,0,,0,5
+ichthys,Ichthys,2018-10-22,170.0,0,170,0,170.0,0,170,0,109
+vysotsk,Vysotsk,2019-04-01,32.0,0,32,0,32.0,0,32,0,5
+tango_ar,Tango FLNG Argentina,2019-06-06,,1,690,1,,1,690,1,165
+prelude,Prelude FLNG,2019-06-11,,1,368,1,,1,368,1,272
+portovaya,Portovaya,2022-09-01,73.0,0,73,0,73.0,0,73,0,70
+coral,Coral South FLNG,2022-11-01,133.0,0,133,0,133.0,0,133,0,131
+congo,Tango FLNG Congo,2024-02-01,,0,,0,,0,,0,8
+arctic2,Arctic LNG 2,2024-08-01,,2,717 364,2,,2,717 364,2,228
+altamira,Altamira FLNG,2024-08-01,36.0,0,36,0,36.0,0,36,0,42
+tortue,Greater Tortue,2025-04-01,100.0,0,100,0,100.0,0,100,0,84
+lng_canada,LNG Canada,2025-06-30,75.0,1,298 75,1,75.0,1,298 75,1,75
+eca,Energia Costa Azul,2026-07-08,62.0,0,62,0,62.0,0,62,0,27

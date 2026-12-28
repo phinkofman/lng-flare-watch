@@ -1,0 +1,13 @@
+.firms_key
+.venv/
+# downloads and prices stay on your computer; the small result files are published
+data/*
+!data/alerts.csv
+!data/scored_outages.csv
+!data/results.json
+!data/startup_*.csv
+!data/startup_*.json
+!data/public_check.*
+output/
+__pycache__/
+.DS_Store

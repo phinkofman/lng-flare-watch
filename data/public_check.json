@@ -1,0 +1,20 @@
+{
+ "every first call": {
+  "plants": 16,
+  "satellite": 3,
+  "public": 9,
+  "tie": 4,
+  "median_satellite_error": 65.0,
+  "median_public_error": 46.0,
+  "startup_already_public": 10
+ },
+ "correct first calls only": {
+  "plants": 11,
+  "satellite": 3,
+  "public": 4,
+  "tie": 4,
+  "median_satellite_error": 39.0,
+  "median_public_error": 37.0,
+  "startup_already_public": 8
+ }
+}
