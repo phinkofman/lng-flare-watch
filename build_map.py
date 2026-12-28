@@ -4,6 +4,7 @@
     python build_map.py --demo    from made-up data, clearly labelled, to preview the page
 """
 import argparse
+import base64
 import json
 
 import numpy as np
@@ -95,6 +96,20 @@ def startup_results():
     return dict(plants=plants, test=test, check=check)
 
 
+# The plant in the opening picture. Its first cargo date is in terminals.csv.
+EXAMPLE = dict(id="golden_pass", start="2025-11-01", end="2026-04-26")
+FONTS = [("Barlow Semi Condensed", 600, "barlow-semi-condensed-latin-600-normal"),
+         ("Source Sans 3", 400, "source-sans-3-latin-400-normal"), ("Source Sans 3", 600, "source-sans-3-latin-600-normal")]
+
+
+def font_css():
+    """Put the fonts inside the page, so it is still one file and works offline."""
+    return "\n".join(
+        f'@font-face{{font-family:"{name}";font-weight:{weight};font-display:swap;src:url(data:font/woff2;base64,'
+        + base64.b64encode((ROOT / "assets" / "fonts" / f"{file}.woff2").read_bytes()).decode() + ") format('woff2')}"
+        for name, weight, file in FONTS)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--demo", action="store_true", help="use made-up data")
@@ -103,6 +118,8 @@ def main():
     detections = demo_detections(terminals) if args.demo else load_raw()
     data = page_data(detections, terminals, args.demo)
     data["startups"] = None if args.demo else startup_results()
+    cargo = terminals.set_index("id")["first_cargo"].get(EXAMPLE["id"])
+    data["example"] = None if args.demo else dict(EXAMPLE, cargo=cargo)
 
     if not args.demo:
         daily = daily_signal(match_terminals(detections, terminals))
@@ -116,7 +133,7 @@ def main():
     out.parent.mkdir(exist_ok=True)
     template = (ROOT / "assets" / "map_template.html").read_text()
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
-    out.write_text(template.replace("/*DATA*/null", payload))
+    out.write_text(template.replace("/*FONTS*/", font_css()).replace("/*DATA*/null", payload))
     if not args.demo:                      # the copy that GitHub Pages shows
         (ROOT / "docs").mkdir(exist_ok=True)
         (ROOT / "docs" / "index.html").write_text(out.read_text())
